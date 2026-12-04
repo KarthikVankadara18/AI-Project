@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-Make sure your local MongoDB server is running at `mongodb://localhost:27017/`. This is the default connection string; set `MONGODB_URI` before starting the server if you use a different address. Open <http://127.0.0.1:8000> and select **Load Sample Messy CSV**. The prebuilt React interface and its fonts are included. Python and MongoDB are required for this launch path. Press Ctrl+C in the terminal to stop the app.
+MongoDB is optional. If it runs at `mongodb://localhost:27017/` (or at `MONGODB_URI`), uploads are saved to a Recent uploads list; if not, validation and exports work as normal and the history panel says it is off. Open <http://127.0.0.1:8000> and select **Load Sample Messy CSV**. The prebuilt React interface and its fonts are included. Only Python is required for this launch path. Press Ctrl+C in the terminal to stop the app.
 
 ### macOS and Linux
 
@@ -22,28 +22,28 @@ python3 -m venv .venv
 .venv/bin/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-Make sure MongoDB is running at `mongodb://localhost:27017/`, or set `MONGODB_URI` to your MongoDB connection string before starting FastAPI.
+MongoDB is optional (see above); set `MONGODB_URI` to enable upload history.
 
 ## Assignment summary
 
 The Darwinbox FDE1 take-home asks for a working web interface that cleans HR onboarding spreadsheets before import. The panel evaluates how the candidate handles messy data, chooses deterministic rules or AI, protects sensitive values and explains the end-to-end workflow. The brief provides no starter code, permits free or open-source frameworks and AI coding tools, and sets an estimated build time of 1.5–2 hours.
 
-| What the brief asks for | Where to see it |
-| --- | --- |
-| Upload any CSV and supply an original messy sample | Choose file, drag and drop, or use **Load Sample Messy CSV**. |
-| Check Name, Email, Phone, Aadhaar, Date of Joining, Department and duplicate employee IDs | Open **Validation rules**. Select a field in **Issues by field**, then use the arrow on a row to see its reasons. |
-| Mask Aadhaar in the UI and both exports. Handle missing and unexpected columns | Inspect a row, or open **Map columns** to resolve an unfamiliar or ambiguous heading. |
-| Show health metrics, a department chart and two working exports | The dashboard shows checked, clean, review and pass-rate metrics. **Clean Records CSV** and **Error Report CSV** download the complete matching subsets, including rows outside the current filter or page. |
+| What the brief asks for                                                                                                  | Where to see it                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Upload any CSV and supply an original messy sample                                                                       | Choose file, drag and drop, or use **Load Sample Messy CSV**.                                                                                                                                                                                                   |
+| Check Name, Email, Phone, Aadhaar, Date of Joining, Department and duplicate employee IDs                                | Open **Validation rules**. Select a field in **Issues by field**, then use the arrow on a row to see its reasons.                                                                                                                                               |
+| Mask Aadhaar in the UI and both exports. Handle missing and unexpected columns                                           | Inspect a row, or open **Map columns** to resolve an unfamiliar or ambiguous heading.                                                                                                                                                                           |
+| Show health metrics, a department chart and two working exports                                                          | The dashboard shows checked, clean, review and pass-rate metrics. **Clean Records CSV** and **Error Report CSV** download the complete matching subsets, including rows outside the current filter or page.                                                     |
 | Deliver a runnable folder or hosted link, a two-minute demo, the project with README and test data, and a short write-up | This folder is the runnable submission. Open `demo/rostercheck-demo.mp4` for the recording. The next sections cover the design, tests and future work. Submit the project ZIP or a GitHub/live URL through the assignment portal. A panel conversation follows. |
 
 ## Reproduce the demo
 
-| File under `data/` | Expected result |
-| --- | --- |
-| `clean_onboarding.csv` | 3 clean out of 3. Open CSV row 2 to see its normalized phone, date and masked Aadhaar. |
-| `sample_messy.csv` | 18 checked, 10 clean, 8 needing review, 11 individual issues and a 55.6% pass rate. CSV row 8 has both a short phone and a bad Aadhaar checksum. Rows 6 and 12 share an employee ID after trimming and case folding. |
-| `edge_missing_department.csv` | Both rows need review because Department is absent. The extra Source note is excluded from the report. |
-| `edge_custom_headers.csv` | Both rows initially need review. In **Map columns**, set **Department** to **7. Team label**, then **Apply mapping**. Both pass. The file uses semicolons and a UTF-8 byte-order mark. |
+| File under `data/`            | Expected result                                                                                                                                                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clean_onboarding.csv`        | 3 clean out of 3. Open CSV row 2 to see its normalized phone, date and masked Aadhaar.                                                                                                                               |
+| `sample_messy.csv`            | 18 checked, 10 clean, 8 needing review, 11 individual issues and a 55.6% pass rate. CSV row 8 has both a short phone and a bad Aadhaar checksum. Rows 6 and 12 share an employee ID after trimming and case folding. |
+| `edge_missing_department.csv` | Both rows need review because Department is absent. The extra Source note is excluded from the report.                                                                                                               |
+| `edge_custom_headers.csv`     | Both rows initially need review. In **Map columns**, set **Department** to **7. Team label**, then **Apply mapping**. Both pass. The file uses semicolons and a UTF-8 byte-order mark.                               |
 
 The names, contact examples and onboarding records were created for this exercise. The checksum-valid Aadhaar inputs reuse UIDAI's published test identifiers. Invalid cases deliberately alter the format, first digit or checksum. [UIDAI testing data](https://uidai.gov.in/en/data-and-download)
 
@@ -58,15 +58,15 @@ Every acceptance check has a repeatable outcome, so the running application uses
 
 ### Field policy
 
-| Field | Behaviour |
-| --- | --- |
-| Employee ID | Required. Trims outer spaces and preserves leading zeros. Case-folded comparison flags every row that shares an ID. |
-| Name | Requires a letter. Accepts Unicode letters and combining marks, spaces, periods, hyphens and apostrophes. Collapses whitespace. |
-| Email | Checks a single address with a standard unquoted local part and a dotted domain. Trims spaces and lowercases the domain. |
-| Phone | Requires ten ASCII digits after removing common separators and an optional explicit `+91` prefix. |
-| Aadhaar | Accepts twelve digits, optionally in four-digit groups, a first digit of 2–9, and a valid Verhoeff checksum. A well-shaped value is displayed as `XXXX-XXXX-7058`. Malformed input is fully masked and an empty input remains blank. Reuploading a masked export produces a specific reason because the check digit requires the original input. |
-| Date of Joining | Converts a valid ISO date, an English month-name date, or an unambiguous numeric date to `YYYY-MM-DD`. For example, `03/04/2025` needs clarification and `18/02/2025` becomes `2025-02-18`. Future dates are accepted for planned onboarding. |
-| Department | Required. Known aliases map to a canonical label, including `HR` → `Human Resources`. Other department labels are accepted and grouped case-insensitively. |
+| Field           | Behaviour                                                                                                                                                                                                                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Employee ID     | Required. Trims outer spaces and preserves leading zeros. Case-folded comparison flags every row that shares an ID.                                                                                                                                                                                                                              |
+| Name            | Requires a letter. Accepts Unicode letters and combining marks, spaces, periods, hyphens and apostrophes. Collapses whitespace.                                                                                                                                                                                                                  |
+| Email           | Checks a single address with a standard unquoted local part and a dotted domain. Trims spaces and lowercases the domain.                                                                                                                                                                                                                         |
+| Phone           | Requires ten ASCII digits after removing common separators and an optional explicit `+91` prefix.                                                                                                                                                                                                                                                |
+| Aadhaar         | Accepts twelve digits, optionally in four-digit groups, a first digit of 2–9, and a valid Verhoeff checksum. A well-shaped value is displayed as `XXXX-XXXX-7058`. Malformed input is fully masked and an empty input remains blank. Reuploading a masked export produces a specific reason because the check digit requires the original input. |
+| Date of Joining | Converts a valid ISO date, an English month-name date, or an unambiguous numeric date to `YYYY-MM-DD`. For example, `03/04/2025` needs clarification and `18/02/2025` becomes `2025-02-18`. Future dates are accepted for planned onboarding.                                                                                                    |
+| Department      | Required. Known aliases map to a canonical label, including `HR` → `Human Resources`. Other department labels are accepted and grouped case-insensitively.                                                                                                                                                                                       |
 
 Blank cells and common placeholders such as `N/A`, `null` and `-` count as missing. CSV row numbers count logical records from 1, including the header. A quoted cell containing a line break remains part of one record. Blank lines are skipped during validation. A row of delimiters is checked as an empty record. Extra or missing cells flag a structural issue.
 
@@ -80,17 +80,20 @@ Blank cells and common placeholders such as `N/A`, `null` and `-` count as missi
 
 ## Edit and test
 
-| Location | Purpose |
-| --- | --- |
-| `backend/app/rules.py` | Field rules, aliases, date parsing, Aadhaar masking and checksum. |
-| `backend/app/validator.py` | Parsing, column mapping, duplicate detection and report totals. |
-| `backend/app/main.py` | FastAPI routes and serving the built frontend. |
-| `frontend/src/App.jsx` | File upload, sample loading, validation rules view and column mapper. |
-| `frontend/src/Dashboard.jsx` | Metrics, charts, filters, pagination and row detail. |
-| `frontend/src/report.js` | API requests and CSV generation. |
-| `frontend/src/styles.css` | Responsive layout, typography and colours. |
-| `frontend/dist/` | Built interface served at the FastAPI root. |
-| `backend/tests/` and `frontend/tests/` | Repeatable API, validator and CSV-export tests. |
+| Location                               | Purpose                                                                                               |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `backend/app/rules.py`                 | Field rules, aliases, date parsing, Aadhaar masking and checksum.                                     |
+| `backend/app/validator.py`             | Parsing, column mapping, duplicate detection and report totals.                                       |
+| `backend/app/main.py`                  | FastAPI routes, optional MongoDB history, serving the built frontend.                                 |
+| `frontend/src/api/`                    | The only place that calls `fetch`.                                                                    |
+| `frontend/src/hooks/`                  | `useValidation` (session state), `useAsyncData`, `useCountUp`.                                        |
+| `frontend/src/lib/`                    | Constants, formatting helpers and CSV export (`csv.js`).                                              |
+| `frontend/src/components/ui/`          | Reusable primitives: Button, Card, Dialog, Notice, Avatar, StatusBadge.                               |
+| `frontend/src/components/layout/`      | App header and footer.                                                                                |
+| `frontend/src/features/`               | One folder per screen: `welcome`, `dashboard`, `mapping`, `rules`, `history`.                         |
+| `frontend/src/styles/`                 | `tokens.css` (colours, gradients, field colours) plus base, ui, layout, welcome and dashboard styles. |
+| `frontend/dist/`                       | Built interface served at the FastAPI root.                                                           |
+| `backend/tests/` and `frontend/tests/` | Repeatable API, validator and CSV-export tests.                                                       |
 
 Keep the backend running on port 8000. To edit React with live reload, install Node.js 22.12 or later and run the following in a second terminal. Open the Vite address displayed in that terminal. Vite forwards `/api` requests to FastAPI.
 
@@ -112,14 +115,14 @@ On macOS or Linux, use `.venv/bin/python` from the root and `../.venv/bin/python
 
 ### API
 
-| Endpoint | Use |
-| --- | --- |
-| `GET /api/health` | Service health. |
-| `GET /api/rules` | Field labels and rule descriptions. |
-| `POST /api/sample` | Validate the bundled messy dataset through the same pipeline as an uploaded file. |
-| `POST /api/validate` | Send raw CSV bytes with `Content-Type: text/csv`. The optional `X-Column-Map` header contains JSON, such as `{"department":6}`, using zero-based column indices. |
-| `GET /api/uploads` | List the 20 most recent saved uploads. |
-| `GET /api/uploads/{upload_id}` | Retrieve a saved upload's masked validation report. |
+| Endpoint                       | Use                                                                                                                                                              |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`              | Service health.                                                                                                                                                  |
+| `GET /api/rules`               | Field labels and rule descriptions.                                                                                                                              |
+| `POST /api/sample`             | Validate the bundled messy dataset through the same pipeline as an uploaded file.                                                                                |
+| `POST /api/validate`           | Send raw CSV bytes with `Content-Type: text/csv`. The optional `X-Column-Map` header contains JSON, such as `{"department":6}`, using zero-based column indices. |
+| `GET /api/uploads`             | List the 20 most recent saved uploads.                                                                                                                           |
+| `GET /api/uploads/{upload_id}` | Retrieve a saved upload's masked validation report.                                                                                                              |
 
 ## What to build next
 
