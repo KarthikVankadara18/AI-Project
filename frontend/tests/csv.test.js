@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCsv, safeFilename } from "../src/report.js";
+import { buildCsv, safeFilename } from "../src/lib/csv.js";
 
 const clean = { row: 2, values: { employee_id: "0007", name: "Rao", email: "a@example.org",
   phone: "9000000101", aadhaar: "XXXX-XXXX-7058", date_of_joining: "2025-09-10", department: 'Research, "West"' }, issues: [] };

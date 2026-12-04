@@ -1,0 +1,52 @@
+/* Design tokens. Change the look of the whole app from here. */
+:root {
+  --font: "DM Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+
+  /* Surface */
+  --bg: #f5f6fb;
+  --card: #ffffff;
+  --ink: #0f1530;
+  --muted: #4a5272;
+  --faint: #7a82a1;
+  --line: #e3e6f2;
+
+  /* Brand palette */
+  --indigo: #4f46e5;
+  --violet: #7c3aed;
+  --sky: #0ea5e9;
+  --teal: #14b8a6;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+
+  /* Semantic */
+  --good: #0f9f6e;
+  --good-soft: #e1f7ee;
+  --warn: #c2570c;
+  --warn-soft: #fff1e0;
+  --bad: #c42b3b;
+  --bad-soft: #ffe9ec;
+
+  /* Gradients */
+  --grad-brand: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #c026d3 100%);
+  --grad-hero: linear-gradient(135deg, #0b1030 0%, #1b1550 48%, #2d1b69 100%);
+  --grad-good: linear-gradient(135deg, #10b981, #06b6d4);
+  --grad-review: linear-gradient(90deg, #f59e0b, #f43f5e);
+  --grad-text: linear-gradient(95deg, #8b5cf6, #ec4899 55%, #f59e0b);
+
+  --radius: 18px;
+  --shadow-sm: 0 1px 2px rgb(15 21 48 / .05), 0 4px 14px rgb(79 70 229 / .05);
+  --shadow-md: 0 10px 30px rgb(40 30 120 / .12);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Field colour coding, used by icon tiles, reason tags and detail cells. */
+[data-field] { --f1: #6366f1; --f2: #8b5cf6; }
+[data-field="employee_id"] { --f1: #6366f1; --f2: #8b5cf6; }
+[data-field="name"] { --f1: #0ea5e9; --f2: #6366f1; }
+[data-field="email"] { --f1: #ec4899; --f2: #f43f5e; }
+[data-field="phone"] { --f1: #10b981; --f2: #14b8a6; }
+[data-field="aadhaar"] { --f1: #f59e0b; --f2: #f97316; }
+[data-field="date_of_joining"] { --f1: #8b5cf6; --f2: #d946ef; }
+[data-field="department"] { --f1: #06b6d4; --f2: #3b82f6; }
