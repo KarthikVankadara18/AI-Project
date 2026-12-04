@@ -1,0 +1,19 @@
+Employee ID,Full Name,Work Email,Mobile Number,Aadhaar,Joining Date,Department
+R-1001,  Ananya   Rao  ,ananya@EXAMPLE.ORG,+91 90000 00101,999941057058,18/02/2025,engineering
+R-1002,Kabir Shah,kabir@example.org,9000000102,9999-7165-8847,2025-02-19,Operations
+R-1003,Zoya Mir,zoya.example.org,9000000103,999933119405,20 Feb 2025,Finance
+R-1004,Meera Iyer,meera@example.org,90000-00104,999955183433,"Feb 21, 2025",HR
+R-1005,Dev Joshi,dev@example.org,9000000105,999990501894,2025-02-22,Engineering
+R-1006,Isha Sen,isha@example.org,9000000106,999941057058,2025-02-24,Sales
+R-1007,Aarav Sethi,aarav@example.org,900000107,999941057059,2025-02-25,Operations
+R-1008,Nisha D’Souza,nisha@example.org,(90000) 00108,9999 3311 9405,26-02-2025,Finance
+R-1009,Arjun Nair,arjun@example.org,9000000109,999955183433,2025/02/27,Engineering
+R-1010,Tara Das,tara@example.org,9000000110,999990501894,03/04/2025,
+ r-1005 ,Veda Roy,veda@example.org,9000000111,999941057058,28 Feb 2025,Operations
+R-1012,,noor@example.org,9000000112,999971658847,2025-02-30,Engineering
+R-1013,Charu Menon,charu@example.org,9000000113,999933119405,2025-03-03,FINANCE
+R-1014,सिया राव,siya@example.org,9000000114,999955183433,2024-02-29,Human Resources
+R-1015,Ira Bose,ira@example.org,9000000115,999990501894,03/17/2025,Engineering
+R-1016,Vihaan Ali,vihaan@example.org,9000000116,12345,2025-03-18,Operations
+R-1017,R. Patel,r.patel@example.org,9000000117,999971658847,19 March 2025,Sales
+R-1018,Kian Rao,kian@example.org,9000000118,099941057058,2025-03-20,Engineering
